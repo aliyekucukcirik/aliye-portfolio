@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowDown,
   ArrowUp,
   ArrowUpRight,
   Award,
@@ -9,35 +10,33 @@ import {
   FileText,
   Github,
   Globe,
-  Layers,
   Linkedin,
   Mail,
-  MapPin,
   Menu,
-  Sparkles,
   X,
 } from 'lucide-react'
 import {
   COPY,
   DISCIPLINES,
+  MARQUEE_BOTTOM,
+  MARQUEE_TOP,
   PROFILE,
   PROJECTS,
   type Lang,
   type ProjectCategory,
-  type ProjectItem,
 } from './data/portfolioData'
-import { ProjectVisual } from './components/ProjectVisual'
+
+const DISCIPLINE_ACCENTS = ['#8B5CF6', '#EC4899', '#2DD4BF', '#38BDF8']
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('tr')
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('all')
-  const [activeSkillTab, setActiveSkillTab] = useState<number>(0)
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null)
+  const [activeJourneyIdx, setActiveJourneyIdx] = useState<number>(0)
   const [activeSection, setActiveSection] = useState<string>('top')
   const [scrollPct, setScrollPct] = useState<number>(0)
+  const [scrolled, setScrolled] = useState(false)
   const [copied, setCopied] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [mousePos, setMousePos] = useState({ x: 50, y: 20 })
 
   const t = COPY[lang]
 
@@ -46,14 +45,17 @@ export default function App() {
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeCategory)
 
-  // Top progress bar & active nav tracking
+  const activeJourney = t.experience.items[activeJourneyIdx] ?? t.experience.items[0]
+
   useEffect(() => {
     const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
       const doc = document.documentElement
       const max = doc.scrollHeight - window.innerHeight
-      setScrollPct(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0)
+      setScrollPct(max > 0 ? Math.min(100, Math.max(0, Math.round((y / max) * 100))) : 0)
 
-      const sections = ['contact', 'experience', 'skills', 'projects', 'about', 'top']
+      const sections = ['contact', 'experience', 'projects', 'skills', 'about', 'top']
       for (const id of sections) {
         const el = document.getElementById(id)
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.38) {
@@ -68,27 +70,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Subtle ambient hero spotlight following pointer (native cursor untouched)
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth) * 100
-      const y = (e.clientY / window.innerHeight) * 100
-      setMousePos({ x, y })
-    }
-    window.addEventListener('mousemove', onMove, { passive: true })
-    return () => window.removeEventListener('mousemove', onMove)
-  }, [])
-
-  // Close project modal on Escape
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  // Scroll reveal
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>('.reveal')
     const observer = new IntersectionObserver(
@@ -101,7 +82,7 @@ export default function App() {
     )
     nodes.forEach((n) => observer.observe(n))
     return () => observer.disconnect()
-  }, [activeCategory, activeSkillTab, lang])
+  }, [activeCategory, activeJourneyIdx, lang])
 
   const handleCopyEmail = async () => {
     try {
@@ -113,114 +94,110 @@ export default function App() {
     }
   }
 
-  const navItems = [
-    { id: 'projects', label: t.nav.projects },
-    { id: 'skills', label: t.nav.skills },
-    { id: 'experience', label: t.nav.experience },
-    { id: 'contact', label: t.nav.contact },
+  const navLinks = [
+    { id: 'about', num: '01', label: t.nav.about },
+    { id: 'skills', num: '02', label: t.nav.skills },
+    { id: 'projects', num: '03', label: t.nav.projects },
+    { id: 'experience', num: '04', label: t.nav.experience },
+    { id: 'contact', num: '05', label: t.nav.contact },
   ]
 
-  const activeDiscipline = DISCIPLINES[activeSkillTab]
+  // Dark glass bottom-right gradient progress ring
+  const r = 23
+  const circ = 2 * Math.PI * r
+  const dashOffset = circ - (scrollPct / 100) * circ
 
   return (
-    <div className="relative min-h-screen bg-[#07080D] text-[#FAF8F5]">
-      {/* TOP LUXURY GRADIENT SCROLL PROGRESS BAR */}
-      <div className="fixed top-0 right-0 left-0 z-[60] h-[3px] bg-white/[0.04]">
+    <div className="relative min-h-screen bg-[#09090D] text-[#F4F4F6]">
+      {/* TOP SUBTLE HAIRLINE PROGRESS BAR */}
+      <div className="fixed top-0 right-0 left-0 z-[60] h-[2px] bg-white/[0.04]">
         <div
-          className="h-full bg-gradient-to-r from-amber-400 via-rose-400 to-fuchsia-400 transition-[width] duration-100 ease-out"
+          className="h-full bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#2DD4BF] transition-[width] duration-100 ease-out"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
 
-      {/* SUBTLE AMBIENT LIGHTING + STUDIO GRID */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="bg-studio-grid absolute inset-0 opacity-75" />
-        <div
-          className="absolute h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500/[0.07] blur-[140px] transition-all duration-700"
-          style={{ left: `${mousePos.x}%`, top: `${mousePos.y}%` }}
-        />
-        <div className="absolute -right-40 top-1/3 h-[420px] w-[420px] rounded-full bg-rose-500/[0.06] blur-[140px]" />
-      </div>
-
-      {/* CENTERED FLOATING GLASS DOCK NAVBAR */}
-      <header className="fixed top-5 right-0 left-0 z-50 px-4">
-        <div className="mx-auto flex max-w-4xl items-center justify-between rounded-full border border-white/12 bg-[#0D0F18]/80 px-3 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:px-4">
-          {/* Bespoke Geometric Prism SVG Logo */}
-          <a href="#top" className="group flex items-center gap-2.5 pl-1">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-amber-400/20 via-rose-400/20 to-fuchsia-400/20 ring-1 ring-amber-300/35 transition group-hover:scale-105 group-hover:ring-amber-300/70">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 3L20 19H15.6L12 11.4L8.4 19H4L12 3Z"
-                  fill="url(#logoGrad)"
-                />
-                <circle cx="12" cy="18.2" r="2" fill="#F59E0B" />
-                <defs>
-                  <linearGradient id="logoGrad" x1="4" y1="3" x2="20" y2="19" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FDE68A" />
-                    <stop offset="0.55" stopColor="#F59E0B" />
-                    <stop offset="1" stopColor="#FB7185" />
-                  </linearGradient>
-                </defs>
-              </svg>
+      {/* SLEEK FULL-WIDTH GLASS NAVBAR WITH <ak/> SLASH LOGO */}
+      <header
+        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? 'border-b border-white/10 bg-[#09090D]/85 py-3.5 backdrop-blur-xl'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-10">
+          {/* Geometric <ak/> Developer Logo */}
+          <a href="#top" className="group flex items-center gap-2.5">
+            <span className="flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-3 font-mono text-sm font-bold tracking-tight text-white transition group-hover:border-[#8B5CF6] group-hover:bg-[#8B5CF6]/15">
+              <span className="text-[#8B5CF6]">&lt;</span>
+              ak
+              <span className="text-[#EC4899]">/&gt;</span>
             </span>
-            <span className="font-display text-sm font-bold tracking-tight text-white">
-              Aliye<span className="text-amber-400">.</span>
+            <span className="hidden text-xs font-medium tracking-wide text-[#A1A1AA] sm:inline">
+              Aliye Küçükcırık
             </span>
           </a>
 
-          {/* Center Pill Links */}
-          <nav className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => {
+          {/* Center Indexed Navigation */}
+          <nav className="hidden items-center gap-6 lg:flex">
+            {navLinks.map((item) => {
               const active = activeSection === item.id
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? 'bg-gradient-to-r from-amber-400/20 to-rose-400/20 text-amber-200 ring-1 ring-amber-400/35'
-                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                  className={`group flex items-center gap-1.5 font-mono text-xs tracking-wider uppercase transition ${
+                    active ? 'text-white' : 'text-[#8E8E98] hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  <span
+                    className={`text-[10px] transition ${
+                      active ? 'text-[#EC4899]' : 'text-[#52525B] group-hover:text-[#8B5CF6]'
+                    }`}
+                  >
+                    {item.num}
+                  </span>
+                  <span className={active ? 'underline decoration-[#8B5CF6] decoration-2 underline-offset-8' : ''}>
+                    {item.label}
+                  </span>
                 </a>
               )
             })}
           </nav>
 
-          {/* Right Controls */}
-          <div className="hidden items-center gap-2 md:flex">
+          {/* Right Action Pills */}
+          <div className="hidden items-center gap-2.5 lg:flex">
             <button
               type="button"
               onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono text-[11px] font-medium text-slate-200 transition hover:border-amber-400/50 hover:text-amber-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs font-medium text-[#E4E4E7] transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
             >
-              <Globe className="h-3.5 w-3.5 text-amber-400" />
+              <Globe className="h-3.5 w-3.5 text-[#2DD4BF]" />
               {lang === 'tr' ? 'EN' : 'TR'}
             </button>
             <a
               href="/cv/Aliye_Kucukcirik_CV.html"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-4 py-1.5 text-xs font-bold text-[#07080D] transition hover:brightness-110"
+              className="rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-1.5 font-mono text-xs font-semibold text-white transition hover:brightness-110"
             >
-              CV
+              CV.pdf
             </a>
           </div>
 
-          {/* Mobile Buttons */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-              className="rounded-full border border-white/15 px-2.5 py-1 font-mono text-[11px] text-slate-200"
+              className="rounded-full border border-white/15 px-3 py-1.5 font-mono text-xs text-white"
             >
               {lang === 'tr' ? 'EN' : 'TR'}
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-white"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -228,25 +205,26 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Dropdown */}
+        {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="mx-auto mt-2.5 max-w-4xl rounded-3xl border border-white/12 bg-[#0D0F18]/95 p-4 backdrop-blur-xl md:hidden">
-            <div className="flex flex-col gap-1.5">
-              {navItems.map((item) => (
+          <div className="mx-5 mt-3 rounded-2xl border border-white/15 bg-[#121218]/95 p-5 backdrop-blur-xl lg:hidden">
+            <div className="flex flex-col gap-2">
+              {navLinks.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-2xl px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/[0.06]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-mono text-sm text-white hover:bg-white/[0.06]"
                 >
-                  {item.label}
+                  <span className="text-xs text-[#EC4899]">{item.num}</span>
+                  <span>{item.label}</span>
                 </a>
               ))}
               <a
                 href="/cv/Aliye_Kucukcirik_CV.html"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 px-4 py-2.5 text-center text-sm font-bold text-[#07080D]"
+                className="mt-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-2.5 text-center font-mono text-xs font-semibold text-white"
               >
                 {t.hero.btnCv}
               </a>
@@ -255,61 +233,92 @@ export default function App() {
         )}
       </header>
 
-      {/* FLOATING GLASS BACK-TO-TOP PILL BUTTON */}
+      {/* DARK GLASS GRADIENT BACK-TO-TOP PROGRESS RING */}
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="Yukarı Çık"
-        className={`fixed right-5 bottom-5 z-50 inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-[#10121C]/90 px-4 py-2.5 text-xs font-semibold text-amber-100 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:bg-amber-400 hover:text-[#07080D] sm:right-7 sm:bottom-7 ${
-          scrollPct > 8 ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+        className={`group fixed right-5 bottom-5 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-[#121218]/90 text-white shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl transition duration-300 hover:scale-110 hover:border-[#8B5CF6] sm:right-7 sm:bottom-7 ${
+          scrollPct > 5 ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
         }`}
       >
-        <ArrowUp className="h-3.5 w-3.5 stroke-[2.5]" />
-        <span>{lang === 'tr' ? 'Yukarı' : 'Top'}</span>
+        <svg className="absolute inset-0 -rotate-90" width="56" height="56" viewBox="0 0 56 56">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#8B5CF6" />
+              <stop offset="50%" stopColor="#EC4899" />
+              <stop offset="100%" stopColor="#2DD4BF" />
+            </linearGradient>
+          </defs>
+          <circle cx="28" cy="28" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2.5" />
+          <circle
+            cx="28"
+            cy="28"
+            r={r}
+            fill="none"
+            stroke="url(#ringGrad)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={dashOffset}
+            style={{ transition: 'stroke-dashoffset 0.12s linear' }}
+          />
+        </svg>
+        <ArrowUp className="relative z-10 h-4 w-4 text-white transition-transform group-hover:-translate-y-0.5" />
       </button>
 
-      <main id="top" className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        {/* ASYMMETRIC ARCHITECTURAL BENTO HERO */}
-        <section className="pt-32 pb-20 lg:pt-40 lg:pb-28">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            {/* Left Editorial Column */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3.5 py-1.5 text-xs font-medium text-amber-200">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                <span>{t.hero.status}</span>
+      {/* BOLD EDITORIAL HERO SECTION */}
+      <section
+        id="top"
+        className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden pt-32 pb-20"
+      >
+        {/* Ambient Electric Violet & Orchid Aura */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-24 right-[-8%] h-[520px] w-[520px] rounded-full bg-[#8B5CF6]/20 blur-[140px]" />
+          <div className="absolute bottom-[8%] left-[-10%] h-[360px] w-[360px] rounded-full bg-[#EC4899]/14 blur-[130px]" />
+          <div className="absolute top-[42%] right-[22%] h-[220px] w-[220px] rounded-full bg-[#2DD4BF]/12 blur-[100px]" />
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-10">
+          <div className="grid items-end gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-9">
+              {/* Availability Badge */}
+              <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 backdrop-blur-md">
+                <span className="pulse-mint h-2 w-2 rounded-full bg-[#2DD4BF]" />
+                <span className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#D4D4D8]">
+                  {t.hero.status}
+                </span>
               </div>
 
-              <h1 className="font-display mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[58px] lg:leading-[1.06]">
-                {lang === 'tr' ? (
-                  <>
-                    Tasarımı{' '}
-                    <span className="font-serif-italic bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-300 bg-clip-text font-normal text-transparent">
-                      canlı koda
-                    </span>{' '}
-                    dönüştüren Front-End Geliştirici.
-                  </>
-                ) : (
-                  <>
-                    Turning refined design into{' '}
-                    <span className="font-serif-italic bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-300 bg-clip-text font-normal text-transparent">
-                      living interfaces.
-                    </span>
-                  </>
-                )}
+              {/* Oversized Editorial Headline */}
+              <h1
+                className="font-display font-extrabold tracking-[-0.045em] text-white"
+                style={{ fontSize: 'clamp(52px, 10vw, 128px)', lineHeight: 0.94 }}
+              >
+                Aliye
+                <br />
+                <span className="bg-gradient-to-r from-white via-[#E9D5FF] to-[#FBCFE8] bg-clip-text text-transparent">
+                  Küçükcırık
+                </span>
               </h1>
 
-              <p className="mt-5 text-base font-medium text-amber-200/90">
-                {PROFILE.name} — {t.hero.role}
+              {/* High-Contrast Role Subheading */}
+              <p
+                className="font-display mt-5 font-bold tracking-[-0.02em] text-[#2DD4BF]"
+                style={{ fontSize: 'clamp(22px, 3vw, 36px)', lineHeight: 1.15 }}
+              >
+                {t.hero.role}
               </p>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#B4B4BE] sm:text-lg">
                 {t.hero.bio}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              {/* Bold Pill CTAs */}
+              <div className="mt-9 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#projects"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-rose-400 to-fuchsia-400 px-6 py-3 text-sm font-bold text-[#07080D] shadow-[0_8px_30px_rgba(245,158,11,0.24)] transition hover:-translate-y-0.5 hover:brightness-110"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_36px_rgba(139,92,246,0.35)] transition duration-200 hover:-translate-y-0.5 hover:brightness-110"
                 >
                   {t.hero.btnProjects}
                   <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
@@ -319,539 +328,553 @@ export default function App() {
                   href="/cv/Aliye_Kucukcirik_CV.html"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-amber-400/50 hover:bg-white/[0.08]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
                 >
-                  <FileText className="h-4 w-4 text-amber-300" />
+                  <FileText className="h-4 w-4 text-[#2DD4BF]" />
                   {t.hero.btnCv}
                 </a>
 
                 <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm font-medium text-slate-300 transition hover:border-white/30 hover:text-white"
-                >
-                  {t.nav.contact}
-                </a>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-5 text-xs text-slate-400">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-amber-400" />
-                  {PROFILE.location[lang]}
-                </span>
-                <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 transition hover:text-amber-200"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/12 px-6 py-3.5 text-sm font-medium text-[#A1A1AA] transition duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
                 >
-                  <Github className="h-3.5 w-3.5 text-amber-400" />
-                  github.com/aliyekucukcirik
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 transition hover:text-amber-200"
-                >
-                  <Linkedin className="h-3.5 w-3.5 text-amber-400" />
-                  LinkedIn
+                  <Github className="h-4 w-4" />
+                  GitHub
                 </a>
               </div>
             </div>
 
-            {/* Right Interactive Bento Showcase Grid */}
-            <div className="grid grid-cols-2 gap-3.5 lg:col-span-5">
-              {/* Spotlight Internship Card */}
-              <div className="studio-card relative col-span-2 overflow-hidden rounded-3xl p-5">
-                <div className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-gradient-to-br from-amber-400/25 to-rose-500/25 blur-2xl" />
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-200">
-                    WORKSOFT YAZILIM STAJI
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-400">2026</span>
-                </div>
-                <div className="font-display mt-3 text-lg font-bold text-white">
-                  {lang === 'tr' ? 'Personellerim UI/UX & React' : 'Personellerim UI/UX & React'}
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                  {lang === 'tr'
-                    ? 'Figma üzerinde kurgulanan modern arayüzlerin React ve Bootstrap 5 ile canlı uygulamaya dönüştürülmesi.'
-                    : 'Translating Figma product redesigns directly into production React & Bootstrap 5 interfaces.'}
-                </p>
-              </div>
-
-              {/* Stat Card 1 */}
-              <div className="studio-card rounded-3xl p-5">
-                <div className="font-display bg-gradient-to-r from-amber-300 to-rose-300 bg-clip-text text-3xl font-extrabold text-transparent">
-                  8+
-                </div>
-                <div className="mt-1 text-xs font-semibold text-white">
-                  {lang === 'tr' ? 'Öne Çıkan Proje' : 'Featured Projects'}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Web, Flutter &amp; 3D WebGL</div>
-              </div>
-
-              {/* Stat Card 2 */}
-              <div className="studio-card rounded-3xl p-5">
-                <div className="font-display bg-gradient-to-r from-rose-300 to-fuchsia-300 bg-clip-text text-3xl font-extrabold text-transparent">
-                  2
-                </div>
-                <div className="mt-1 text-xs font-semibold text-white">
-                  {lang === 'tr' ? 'Canlı Vercel Demo' : 'Live Vercel Demos'}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">Three.js &amp; Bootstrap 5</div>
-              </div>
-
-              {/* Quick Stack Strip Card */}
-              <div className="studio-card col-span-2 rounded-3xl p-5">
-                <div className="flex items-center justify-between text-xs font-semibold text-white">
-                  <span className="inline-flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-amber-400" />
-                    {lang === 'tr' ? 'Temel Teknoloji Yığını' : 'Core Tech Stack'}
-                  </span>
-                  <span className="font-mono text-[10px] text-amber-300">FULL FLOW</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {['React 19', 'TypeScript', 'Tailwind', 'Bootstrap 5', 'Flutter', 'Figma', 'REST API', 'MS SQL'].map(
-                    (item) => (
-                      <span
-                        key={item}
-                        className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-200"
-                      >
-                        {item}
-                      </span>
-                    ),
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* VISUAL BENTO PROJECTS SHOWCASE */}
-        <section id="projects" className="scroll-mt-28 py-20">
-          <div className="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <span className="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
-                {lang === 'tr' ? 'PORTFÖY VİTRİNİ' : 'PORTFOLIO SHOWCASE'}
-              </span>
-              <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                {lang === 'tr' ? (
-                  <>
-                    Seçili{' '}
-                    <span className="font-serif-italic font-normal text-amber-300">Projelerim</span>
-                  </>
-                ) : (
-                  <>
-                    Selected <span className="font-serif-italic font-normal text-amber-300">Work</span>
-                  </>
-                )}
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-slate-400">
-                {lang === 'tr'
-                  ? 'Detaylı mimariyi incelemek için herhangi bir proje kartına tıklayabilir veya canlı demoları açabilirsiniz.'
-                  : 'Click any project card for architecture details, or launch live demos and source repositories.'}
-              </p>
-            </div>
-
-            {/* Segmented Filter Control */}
-            <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-white/10 bg-[#10121B] p-1.5">
-              {(['all', 'web', 'mobile', '3d-ui'] as ProjectCategory[]).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCategory(cat)}
-                  className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                    activeCategory === cat
-                      ? 'bg-gradient-to-r from-amber-400 to-rose-400 text-[#07080D]'
-                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
-                  }`}
-                >
-                  {t.projects.filters[cat]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {filteredProjects.map((project) => (
-              <article
-                key={project.id}
-                onClick={() => setSelectedProject(project)}
-                className="studio-card reveal group flex cursor-pointer flex-col justify-between rounded-3xl p-5 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+            {/* Right Rotating Circular Editorial Scroll Stamp */}
+            <div className="hidden justify-end lg:col-span-3 lg:flex">
+              <a
+                href="#about"
+                aria-label="Aşağı Kaydır"
+                className="group relative flex h-36 w-36 items-center justify-center rounded-full border border-white/15 bg-white/[0.02] backdrop-blur-md transition duration-300 hover:border-[#8B5CF6]"
               >
-                <div>
-                  {/* Custom Stylized UI Preview */}
-                  <ProjectVisual id={project.id} />
-
-                  <div className="mt-5 flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
-                      {project.badge[lang]}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition group-hover:text-amber-300">
-                      {lang === 'tr' ? 'Detaylar' : 'Details'}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-
-                  <h3 className="font-display mt-3 text-xl font-bold text-white transition group-hover:text-amber-200">
-                    {project.title[lang]}
-                  </h3>
-                  <p className="mt-1 text-xs font-medium text-rose-300/90">
-                    {project.subtitle[lang]}
-                  </p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    {project.description[lang]}
-                  </p>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tech.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-slate-300"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div
-                    className="flex items-center gap-2"
-                    onClick={(e) => e.stopPropagation()}
+                <svg
+                  viewBox="0 0 120 120"
+                  className="animate-spin-slow h-32 w-32"
+                >
+                  <defs>
+                    <path
+                      id="circleStamp"
+                      d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                    />
+                  </defs>
+                  <text
+                    fill="#A1A1AA"
+                    fontSize="9.5"
+                    fontFamily="JetBrains Mono, monospace"
+                    letterSpacing="3.2"
                   >
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-semibold text-amber-200 ring-1 ring-amber-400/35 transition hover:bg-amber-400 hover:text-[#07080D]"
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                        Demo
-                      </a>
-                    )}
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-white/40 hover:text-white"
-                      >
-                        <Github className="h-3 w-3" />
-                        GitHub
-                      </a>
-                    )}
-                  </div>
+                    <textPath href="#circleStamp">
+                      FRONT-END • UI/UX • FLUTTER • 2026 •
+                    </textPath>
+                  </text>
+                </svg>
+                <span className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] text-white transition-transform duration-300 group-hover:scale-110">
+                  <ArrowDown className="h-5 w-5" />
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ORIGINAL STRAIGHT HORIZONTAL DOUBLE-ROW KINETIC TICKER (OUTLINED + PILL STRIP) */}
+      <div className="ticker-wrap relative z-10 overflow-hidden border-y border-white/10 bg-[#0E0E14]/90 py-6 select-none">
+        {/* Top Row: Large Outlined Interactive Display Typography */}
+        <div className="ticker-left items-center">
+          {[...MARQUEE_TOP, ...MARQUEE_TOP, ...MARQUEE_TOP].map((word, idx) => (
+            <span
+              key={`top-${idx}`}
+              className="font-display text-stroke-editorial mx-7 text-3xl font-extrabold tracking-tight sm:text-5xl"
+            >
+              {word}
+              <span className="ml-14 text-2xl text-[#8B5CF6]" style={{ WebkitTextStroke: '0px' }}>
+                /
+              </span>
+            </span>
+          ))}
+        </div>
+
+        {/* Bottom Row: Counter-Scrolling Subtle Neon Pill Strip */}
+        <div className="ticker-right mt-4 items-center">
+          {[...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM, ...MARQUEE_BOTTOM].map(
+            (word, idx) => (
+              <span
+                key={`bot-${idx}`}
+                className="mx-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-1.5 font-mono text-[11px] tracking-[0.16em] text-[#C4C4CC]"
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: DISCIPLINE_ACCENTS[idx % DISCIPLINE_ACCENTS.length] }}
+                />
+                {word}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+
+      {/* 01 · ABOUT SECTION */}
+      <section id="about" className="reveal mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-10">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-full border border-[#8B5CF6] bg-[#8B5CF6]/10 px-4 py-1 font-mono text-xs font-semibold tracking-[0.14em] text-[#C4B5FD]">
+            {t.about.kicker}
+          </span>
+          <span className="font-mono text-xs tracking-[0.14em] text-[#71717A]">
+            {t.about.subKicker}
+          </span>
+        </div>
+
+        <h2
+          className="font-display mt-7 max-w-4xl font-extrabold tracking-[-0.035em] text-white"
+          style={{ fontSize: 'clamp(32px, 5vw, 60px)', lineHeight: 1.05 }}
+        >
+          {t.about.headline}
+        </h2>
+
+        <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#B4B4BE] sm:text-lg">
+          {t.about.body}
+        </p>
+
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {t.about.pillars.map((pillar, idx) => (
+            <div
+              key={pillar.num}
+              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#121218] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/25"
+            >
+              <div
+                className="absolute top-0 right-0 left-0 h-[2px] opacity-60 transition group-hover:opacity-100"
+                style={{ backgroundColor: DISCIPLINE_ACCENTS[idx] }}
+              />
+              <span
+                className="font-mono text-xs font-bold tracking-[0.16em]"
+                style={{ color: DISCIPLINE_ACCENTS[idx] }}
+              >
+                {pillar.num}
+              </span>
+              <h3 className="font-display mt-4 text-xl font-bold text-white">{pillar.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">{pillar.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 02 · EXPERTISE — 2x2 EDITORIAL SPOTLIGHT GRID */}
+      <section id="skills" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-10">
+        <div className="reveal">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-[#EC4899] bg-[#EC4899]/10 px-4 py-1 font-mono text-xs font-semibold tracking-[0.14em] text-[#F9A8D4]">
+              {t.skills.kicker}
+            </span>
+            <span className="font-mono text-xs tracking-[0.14em] text-[#71717A]">
+              {t.skills.subKicker}
+            </span>
+          </div>
+
+          <h2
+            className="font-display mt-6 font-extrabold tracking-[-0.035em] text-white"
+            style={{ fontSize: 'clamp(32px, 4.8vw, 56px)', lineHeight: 1.05 }}
+          >
+            {t.skills.title}
+          </h2>
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          {DISCIPLINES.map((disc, idx) => {
+            const accent = DISCIPLINE_ACCENTS[idx]
+            return (
+              <div
+                key={disc.num}
+                className="reveal group relative overflow-hidden rounded-[28px] border border-white/10 bg-[#121218] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/25 sm:p-8"
+              >
+                <div
+                  className="absolute top-0 right-0 left-0 h-[3px]"
+                  style={{ background: `linear-gradient(90deg, ${accent}, transparent)` }}
+                />
+
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold tracking-[0.16em]" style={{ color: accent }}>
+                    {disc.num}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-[#71717A]">
+                    {disc.subtitle[lang]}
+                  </span>
                 </div>
-              </article>
+
+                <h3 className="font-display mt-4 text-2xl font-extrabold text-white sm:text-3xl">
+                  {disc.title[lang]}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#B4B4BE]">{disc.summary[lang]}</p>
+
+                <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {disc.tools.map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2.5 transition hover:border-white/25 hover:bg-white/[0.06]"
+                    >
+                      <div className="text-xs font-bold text-white">{tool.name}</div>
+                      <div className="mt-0.5 font-mono text-[10px] text-[#8E8E98]">
+                        {tool.role[lang]}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 03 · PROJECTS — BOLD EDITORIAL 2-COLUMN SHOWCASE */}
+      <section id="projects" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 sm:px-10">
+        <div className="reveal flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full border border-[#2DD4BF] bg-[#2DD4BF]/10 px-4 py-1 font-mono text-xs font-semibold tracking-[0.14em] text-[#5EEAD4]">
+                {t.projects.kicker}
+              </span>
+              <span className="font-mono text-xs tracking-[0.14em] text-[#71717A]">
+                {t.projects.subKicker}
+              </span>
+            </div>
+
+            <div className="mt-5 flex items-start gap-3">
+              <h2
+                className="font-display font-extrabold tracking-[-0.04em] text-white"
+                style={{ fontSize: 'clamp(40px, 6vw, 72px)', lineHeight: 0.95 }}
+              >
+                {t.projects.title}
+              </h2>
+              <span className="font-mono mt-1 text-lg font-bold text-[#EC4899]">
+                (0{filteredProjects.length})
+              </span>
+            </div>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap gap-2">
+            {(['all', 'web', 'mobile', '3d-ui'] as ProjectCategory[]).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`rounded-full px-4 py-2 font-mono text-xs font-semibold tracking-wider uppercase transition ${
+                  activeCategory === cat
+                    ? 'bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white'
+                    : 'border border-white/12 bg-white/[0.03] text-[#B4B4BE] hover:border-white/35 hover:text-white'
+                }`}
+              >
+                {t.projects.filters[cat]}
+              </button>
             ))}
           </div>
-        </section>
+        </div>
 
-        {/* INTERACTIVE TABBED SKILLS MATRIX */}
-        <section id="skills" className="scroll-mt-28 py-20">
-          <div className="reveal">
-            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
-              {lang === 'tr' ? 'TEKNİK YETKİNLİKLER' : 'TECHNICAL CAPABILITIES'}
-            </span>
-            <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              {lang === 'tr' ? (
-                <>
-                  Uzmanlık{' '}
-                  <span className="font-serif-italic font-normal text-rose-300">Alanlarım</span>
-                </>
-              ) : (
-                <>
-                  Core <span className="font-serif-italic font-normal text-rose-300">Expertise</span>
-                </>
-              )}
-            </h2>
-          </div>
+        {/* Bold Editorial Showcase Grid */}
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {filteredProjects.map((project, idx) => {
+            const accent = DISCIPLINE_ACCENTS[idx % DISCIPLINE_ACCENTS.length]
+            return (
+              <article
+                key={project.id}
+                className="reveal group relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-white/10 bg-[#121218] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/25 sm:p-8"
+              >
+                {/* Top corner glow */}
+                <div
+                  className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-25"
+                  style={{ backgroundColor: accent }}
+                />
 
-          <div className="reveal studio-card mt-8 rounded-3xl p-6 sm:p-8">
-            {/* Interactive Tabs */}
-            <div className="flex flex-wrap gap-2 border-b border-white/10 pb-5">
-              {DISCIPLINES.map((disc, idx) => (
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs font-bold" style={{ color: accent }}>
+                        {project.num}
+                      </span>
+                      <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#E4E4E7]">
+                        {project.badge[lang]}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#09090D] transition hover:brightness-110"
+                          style={{ backgroundColor: accent }}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          {t.projects.liveBtn}
+                        </a>
+                      )}
+                      {project.githubUrl ? (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
+                        >
+                          <Github className="h-3.5 w-3.5" />
+                          GitHub
+                        </a>
+                      ) : (
+                        <span className="rounded-full border border-white/10 px-3 py-1 font-mono text-[10px] text-[#71717A]">
+                          {t.projects.privateBadge}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <h3 className="font-display mt-5 text-2xl font-extrabold tracking-tight text-white transition group-hover:translate-x-1 sm:text-3xl">
+                    {project.title[lang]}
+                  </h3>
+                  <p className="mt-1 font-mono text-xs" style={{ color: accent }}>
+                    {project.subtitle[lang]}
+                  </p>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[#C4C4CC]">
+                    {project.description[lang]}
+                  </p>
+
+                  <ul className="mt-4 space-y-1.5 border-l-2 pl-4 text-xs text-[#A1A1AA]" style={{ borderColor: accent }}>
+                    {project.highlights[lang].map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-6 flex flex-wrap gap-1.5 border-t border-white/8 pt-4">
+                  {project.tech.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-full border border-white/10 bg-black/35 px-3 py-1 font-mono text-[11px] text-[#D4D4D8]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 04 · INTERACTIVE JOURNEY STEPPER + BTK CERTIFICATES */}
+      <section
+        id="experience"
+        className="relative scroll-mt-24 py-24"
+        style={{
+          background:
+            'radial-gradient(circle at 85% 20%, rgba(139,92,246,0.09), transparent 45%), radial-gradient(circle at 15% 80%, rgba(236,72,153,0.07), transparent 45%)',
+        }}
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-10">
+          <div className="reveal flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full border border-[#8B5CF6] bg-[#8B5CF6]/10 px-4 py-1 font-mono text-xs font-semibold tracking-[0.14em] text-[#C4B5FD]">
+                  {t.experience.kicker}
+                </span>
+                <span className="font-mono text-xs tracking-[0.14em] text-[#71717A]">
+                  {t.experience.subKicker}
+                </span>
+              </div>
+
+              <h2
+                className="font-display mt-5 font-extrabold tracking-[-0.035em] text-white"
+                style={{ fontSize: 'clamp(32px, 4.8vw, 56px)', lineHeight: 1.05 }}
+              >
+                {t.experience.title}
+              </h2>
+            </div>
+
+            {/* Interactive Step Selector Pills */}
+            <div className="flex flex-wrap gap-2">
+              {t.experience.items.map((item, idx) => (
                 <button
-                  key={disc.num}
+                  key={item.num}
                   type="button"
-                  onClick={() => setActiveSkillTab(idx)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                    activeSkillTab === idx
-                      ? 'bg-gradient-to-r from-amber-400 to-rose-400 text-[#07080D]'
-                      : 'border border-white/10 bg-white/[0.03] text-slate-300 hover:border-amber-400/40 hover:text-white'
+                  onClick={() => setActiveJourneyIdx(idx)}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-semibold transition ${
+                    activeJourneyIdx === idx
+                      ? 'bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white'
+                      : 'border border-white/12 bg-white/[0.03] text-[#B4B4BE] hover:border-white/35 hover:text-white'
                   }`}
                 >
-                  {disc.title[lang]}
+                  <span>{item.num}</span>
+                  <span>{item.tag}</span>
                 </button>
               ))}
             </div>
+          </div>
 
-            {/* Active Tab Content */}
-            <div className="mt-7 grid items-start gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <div className="font-mono text-xs text-amber-300">{activeDiscipline.subtitle[lang]}</div>
-                <h3 className="font-display mt-2 text-2xl font-bold text-white">
-                  {activeDiscipline.title[lang]}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  {activeDiscipline.summary[lang]}
-                </p>
+          {/* Wide Interactive Spotlight Card */}
+          <div className="reveal relative mt-10 overflow-hidden rounded-[32px] border border-white/12 bg-[#121218]/95 p-8 sm:p-12">
+            <span className="watermark-editorial pointer-events-none absolute -top-4 right-6 text-[140px] sm:text-[180px]">
+              {activeJourney.num}
+            </span>
+
+            <div className="relative z-10 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-[#8B5CF6]/15 px-3 py-1 font-mono text-xs font-semibold text-[#C4B5FD]">
+                  {activeJourney.tag}
+                </span>
+                <span className="font-mono text-xs text-[#8E8E98]">{activeJourney.period}</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
-                {activeDiscipline.tools.map((tool) => (
-                  <div
-                    key={tool.name}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-amber-400/40 hover:bg-white/[0.06]"
+              <h3 className="font-display mt-5 text-3xl font-extrabold text-white sm:text-4xl">
+                {activeJourney.title}
+              </h3>
+              <p className="mt-1.5 text-base font-semibold text-[#2DD4BF]">{activeJourney.org}</p>
+              <p className="mt-5 text-base leading-relaxed text-[#C4C4CC] sm:text-lg">
+                {activeJourney.desc}
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-2">
+                {activeJourney.chips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 font-mono text-xs text-white"
                   >
-                    <div className="text-sm font-bold text-white">{tool.name}</div>
-                    <div className="mt-1 font-mono text-[11px] text-amber-200/80">
-                      {tool.role[lang]}
-                    </div>
-                  </div>
+                    {chip}
+                  </span>
                 ))}
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* VERTICAL SPLIT TIMELINE: EXPERIENCE, EDUCATION & CERTIFICATES */}
-        <section id="experience" className="scroll-mt-28 py-20">
-          <div className="grid gap-10 lg:grid-cols-12">
-            {/* Left Sticky Intro + BTK Certificates */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-28">
-                <span className="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
-                  {lang === 'tr' ? 'DENEYİM & EĞİTİM' : 'EXPERIENCE & EDUCATION'}
-                </span>
-                <h2 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                  {lang === 'tr' ? (
-                    <>
-                      Kariyer{' '}
-                      <span className="font-serif-italic font-normal text-amber-300">Yolculuğum</span>
-                    </>
-                  ) : (
-                    <>
-                      My <span className="font-serif-italic font-normal text-amber-300">Journey</span>
-                    </>
-                  )}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                  {lang === 'tr'
-                    ? 'Sektörel staj deneyimim, üniversite topluluk liderliğim ve teknik sertifikalarım.'
-                    : 'Industry internship experience, student society leadership, and verified certificates.'}
-                </p>
-
-                <div className="studio-card mt-7 rounded-3xl p-6">
-                  <div className="flex items-center gap-2 text-amber-300">
-                    <Award className="h-4 w-4" />
-                    <span className="font-mono text-xs font-semibold tracking-wider">
-                      {t.experience.certsTitle}
-                    </span>
+            {/* Bottom Step Progress Bar */}
+            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
+              {t.experience.items.map((item, idx) => (
+                <button
+                  key={item.num}
+                  type="button"
+                  onClick={() => setActiveJourneyIdx(idx)}
+                  className="group text-left"
+                >
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-300"
+                      style={{ width: activeJourneyIdx === idx ? '100%' : '0%' }}
+                    />
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {t.experience.certs.map((cert) => (
-                      <span
-                        key={cert}
-                        className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200"
-                      >
-                        {cert}
-                      </span>
-                    ))}
+                  <div
+                    className={`mt-2 font-mono text-[11px] transition ${
+                      activeJourneyIdx === idx ? 'text-white' : 'text-[#71717A] group-hover:text-[#A1A1AA]'
+                    }`}
+                  >
+                    {item.num} · {item.title}
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Clean Vertical Timeline */}
-            <div className="relative space-y-6 border-l border-white/12 pl-6 lg:col-span-7">
-              {t.experience.items.map((item) => (
-                <div key={item.num} className="reveal studio-card relative rounded-3xl p-6">
-                  <span className="absolute top-7 -left-[31px] h-3 w-3 rounded-full border-2 border-[#07080D] bg-gradient-to-r from-amber-400 to-rose-400" />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-amber-400/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
-                      {item.tag}
-                    </span>
-                    <span className="font-mono text-xs text-slate-400">{item.period}</span>
-                  </div>
-                  <h3 className="font-display mt-3 text-xl font-bold text-white">{item.title}</h3>
-                  <p className="mt-0.5 text-sm font-medium text-rose-300">{item.org}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{item.desc}</p>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {item.chips.map((chip) => (
-                      <span
-                        key={chip}
-                        className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-slate-300"
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
-        </section>
 
-        {/* WARM STUDIO CONTACT CARD */}
-        <section id="contact" className="scroll-mt-24 pt-10 pb-24">
-          <div className="reveal studio-card relative overflow-hidden rounded-[32px] p-8 text-center sm:p-14">
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-96 -translate-x-1/2 rounded-full bg-gradient-to-r from-amber-400/20 via-rose-400/20 to-fuchsia-400/20 blur-3xl" />
-
-            <span className="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase">
-              {lang === 'tr' ? 'İLETİŞİM' : 'CONTACT'}
-            </span>
-            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-              {t.contact.headline1}{' '}
-              <span className="font-serif-italic font-normal text-amber-300">
-                {t.contact.headline2}
+          {/* BTK Certificates Strip */}
+          <div className="reveal mt-6 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-white/10 bg-[#121218]/90 px-6 py-5 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-2.5">
+              <Award className="h-5 w-5 text-[#2DD4BF]" />
+              <span className="font-mono text-xs font-semibold tracking-[0.14em] text-white">
+                {t.experience.certsTitle}
               </span>
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              {t.contact.subtitle}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 via-rose-400 to-fuchsia-400 px-6 py-3 text-sm font-bold text-[#07080D] transition hover:-translate-y-0.5 hover:brightness-110"
-              >
-                <Mail className="h-4 w-4" />
-                {t.contact.sendMail}
-              </a>
-
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 font-mono text-xs font-semibold text-white transition hover:border-amber-400/50 hover:text-amber-200"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                {copied ? t.contact.copied : PROFILE.email}
-              </button>
-
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-amber-400/50 hover:text-amber-200"
-              >
-                <Linkedin className="h-4 w-4 text-amber-300" />
-                LinkedIn
-              </a>
-
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-amber-400/50 hover:text-amber-200"
-              >
-                <Github className="h-4 w-4 text-amber-300" />
-                GitHub
-              </a>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {t.experience.certs.map((cert) => (
+                <span
+                  key={cert}
+                  className="rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#E4E4E7]"
+                >
+                  {cert}
+                </span>
+              ))}
             </div>
           </div>
-        </section>
-      </main>
-
-      {/* CLEAN MINIMAL FOOTER */}
-      <footer className="relative z-10 border-t border-white/10 px-5 py-7 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 text-xs text-slate-500 sm:flex-row">
-          <span className="font-mono">© {new Date().getFullYear()} {PROFILE.name}</span>
-          <span className="font-mono">{PROFILE.location[lang]}</span>
         </div>
-      </footer>
+      </section>
 
-      {/* PROJECT DETAIL MODAL */}
-      {selectedProject && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="studio-card relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 sm:p-8"
-            onClick={(e) => e.stopPropagation()}
+      {/* 05 · EDITORIAL CONTACT SECTION */}
+      <section
+        id="contact"
+        className="relative flex min-h-[70svh] flex-col justify-center scroll-mt-20 py-24"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 50%, rgba(139,92,246,0.11), transparent 55%)',
+        }}
+      >
+        <div className="reveal mx-auto w-full max-w-5xl px-5 text-center sm:px-10">
+          <span className="inline-block rounded-full border border-[#EC4899] bg-[#EC4899]/10 px-4 py-1 font-mono text-xs font-semibold tracking-[0.14em] text-[#F9A8D4]">
+            {t.contact.kicker}
+          </span>
+
+          <h2
+            className="font-display mt-7 font-extrabold tracking-[-0.04em] text-white"
+            style={{ fontSize: 'clamp(36px, 6vw, 72px)', lineHeight: 1.02 }}
           >
+            {t.contact.headline1}
+            <br />
+            <span className="bg-gradient-to-r from-[#8B5CF6] via-[#EC4899] to-[#2DD4BF] bg-clip-text text-transparent">
+              {t.contact.headline2}
+            </span>
+          </h2>
+
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
+            {t.contact.subtitle}
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3.5">
+            <a
+              href={`mailto:${PROFILE.email}`}
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_32px_rgba(139,92,246,0.3)] transition hover:-translate-y-0.5 hover:brightness-110"
+            >
+              <Mail className="h-4 w-4" />
+              {t.contact.sendMail}
+            </a>
+
             <button
               type="button"
-              onClick={() => setSelectedProject(null)}
-              aria-label="Kapat"
-              className="absolute top-5 right-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-slate-300 hover:border-white/40 hover:text-white"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121218] px-6 py-3.5 font-mono text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
             >
-              <X className="h-4 w-4" />
+              {copied ? <Check className="h-4 w-4 text-[#2DD4BF]" /> : <Copy className="h-4 w-4" />}
+              {copied ? t.contact.copied : PROFILE.email}
             </button>
 
-            <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-[10px] font-semibold text-amber-200">
-              {selectedProject.badge[lang]}
-            </span>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121218] px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#8B5CF6]"
+            >
+              <Linkedin className="h-4 w-4 text-[#C4B5FD]" />
+              LinkedIn
+            </a>
 
-            <h3 className="font-display mt-3 text-2xl font-extrabold text-white sm:text-3xl">
-              {selectedProject.title[lang]}
-            </h3>
-            <p className="mt-1 text-sm font-medium text-rose-300">{selectedProject.subtitle[lang]}</p>
-
-            <div className="mt-5">
-              <ProjectVisual id={selectedProject.id} />
-            </div>
-
-            <p className="mt-5 text-sm leading-relaxed text-slate-200 sm:text-base">
-              {selectedProject.description[lang]}
-            </p>
-
-            <div className="mt-5 rounded-2xl border border-amber-400/20 bg-white/[0.03] p-4">
-              <div className="font-mono text-[11px] font-semibold tracking-wider text-amber-300">
-                {t.projects.highlightsLabel}
-              </div>
-              <ul className="mt-2.5 space-y-2 text-sm text-slate-300">
-                {selectedProject.highlights[lang].map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {selectedProject.tech.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-slate-200"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              {selectedProject.liveUrl && (
-                <a
-                  href={selectedProject.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 px-5 py-2.5 text-xs font-bold text-[#07080D] transition hover:brightness-110"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  {t.projects.liveBtn}
-                </a>
-              )}
-              {selectedProject.githubUrl && (
-                <a
-                  href={selectedProject.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-5 py-2.5 text-xs font-semibold text-white transition hover:border-amber-400/50"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                  {t.projects.codeBtn}
-                </a>
-              )}
-            </div>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121218] px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#EC4899]"
+            >
+              <Github className="h-4 w-4 text-[#F9A8D4]" />
+              GitHub
+            </a>
           </div>
         </div>
-      )}
+      </section>
+
+      {/* CLEAN ULTRA-MINIMAL FOOTER */}
+      <footer className="border-t border-white/10 px-5 py-7 sm:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-[#71717A] sm:flex-row">
+          <span className="font-mono">© {new Date().getFullYear()} {PROFILE.name}</span>
+          <span className="font-mono">{t.contact.footerRight}</span>
+        </div>
+      </footer>
     </div>
   )
 }

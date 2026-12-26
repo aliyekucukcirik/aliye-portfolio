@@ -2,74 +2,113 @@
 
 @layer base {
   html {
-    background-color: #07080d;
-    color: #faf8f5;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: #09090d;
+    color: #f4f4f6;
+    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #07080d;
-    color: #faf8f5;
+    background-color: #09090d;
+    color: #f4f4f6;
     overflow-x: hidden;
   }
 
-  .font-display {
-    font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
   }
 
-  .font-serif-italic {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-style: italic;
-  }
-
-  .font-mono {
-    font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
 
-/* Subtle refined scrollbar */
+/* Sleek violet-orchid scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #07080d;
+  background: #09090d;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 158, 11, 0.35);
+  background: linear-gradient(180deg, #8b5cf6, #ec4899);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(251, 113, 133, 0.55);
+
+/* Pulsing status dot */
+@keyframes pulseOrchid {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(45, 212, 191, 0);
+  }
+}
+.pulse-mint {
+  animation: pulseOrchid 2.2s infinite;
 }
 
-/* Luxury surface card */
-.studio-card {
-  background: linear-gradient(155deg, rgba(22, 24, 34, 0.82), rgba(13, 14, 21, 0.92));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+/* Rotating circular stamp */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spinSlow 20s linear infinite;
 }
 
-.studio-card:hover {
-  border-color: rgba(245, 158, 11, 0.32);
+/* Straight horizontal counter-scrolling kinetic ticker */
+@keyframes tickerLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes tickerRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.ticker-left {
+  display: flex;
+  width: max-content;
+  animation: tickerLeft 28s linear infinite;
+}
+.ticker-right {
+  display: flex;
+  width: max-content;
+  animation: tickerRight 32s linear infinite;
+}
+.ticker-wrap:hover .ticker-left,
+.ticker-wrap:hover .ticker-right {
+  animation-play-state: paused;
 }
 
-/* Subtle architectural grid background */
-.bg-studio-grid {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Outlined display typography for kinetic ticker */
+.text-stroke-editorial {
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.28);
+  transition: color 0.25s ease, -webkit-text-stroke-color 0.25s ease;
+}
+.text-stroke-editorial:hover {
+  color: #ffffff;
+  -webkit-text-stroke-color: #ffffff;
 }
 
-/* Smooth fade-up scroll reveal */
+/* Subtle architectural watermark numeral */
+.watermark-editorial {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(139, 92, 246, 0.16);
+  line-height: 0.9;
+  user-select: none;
+}
+
+/* Smooth scroll reveal */
 .reveal {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(24px);
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
