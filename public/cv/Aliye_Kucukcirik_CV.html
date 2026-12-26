@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aliye Küçükcırık — CV</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Arial, sans-serif;
+      color: #0f172a;
+      background: #e2e8f0;
+      font-size: 9.6pt;
+      line-height: 1.42;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .print-btn {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #1e293b; }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto 24px;
+      background: #ffffff;
+      padding: 13mm 15mm;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+    }
+    header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+    }
+    .name {
+      font-size: 21pt;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .headline {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #1d4ed8;
+      margin-top: 3px;
+    }
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 6px;
+      font-size: 8.8pt;
+      color: #334155;
+    }
+    .contact a {
+      color: #0f172a;
+      text-decoration: none;
+    }
+    section {
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 10pt;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 2px;
+      margin-bottom: 6px;
+    }
+    .summary {
+      color: #1e293b;
+      text-align: justify;
+    }
+    .entry {
+      margin-bottom: 7px;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .entry-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9.8pt;
+    }
+    .entry-org {
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+    .entry-date {
+      font-size: 8.6pt;
+      color: #475569;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    ul {
+      margin-left: 15px;
+      margin-top: 2px;
+    }
+    li {
+      margin-bottom: 2px;
+      color: #1e293b;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+    }
+    .proj-item {
+      margin-bottom: 2px;
+    }
+    .proj-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 9.3pt;
+    }
+    .proj-tech {
+      font-size: 8.2pt;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .proj-desc {
+      font-size: 8.8pt;
+      color: #334155;
+      margin-top: 1px;
+    }
+    .skills-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.1pt;
+    }
+    .skills-table td {
+      padding: 2px 0;
+      vertical-align: top;
+    }
+    .skills-table td:first-child {
+      width: 155px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="print-btn" onclick="window.print()">PDF Olarak Kaydet / Yazdır</button>
+  </div>
+
+  <div class="page">
+    <header>
+      <div class="name">ALİYE KÜÇÜKCIRIK</div>
+      <div class="headline">Junior Front-End Developer | React, TypeScript, Tailwind &amp; Bootstrap 5 | Flutter &amp; UI/UX (Figma)</div>
+      <div class="contact">
+        <span>Samsun, Türkiye</span>
+        <span>+90 (544) 153 85 71</span>
+        <a href="mailto:aliyekucukcirik@gmail.com">aliyekucukcirik@gmail.com</a>
+        <a href="https://github.com/aliyekucukcirik">github.com/aliyekucukcirik</a>
+        <a href="https://www.linkedin.com/in/aliyekucukcirik/">linkedin.com/in/aliyekucukcirik</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Profesyonel Özet</h2>
+      <p class="summary">
+        Samsun Üniversitesi Ön Yüz Yazılım Geliştirme son sınıf öğrencisi. Figma ile UI/UX tasarım süreçlerini React, TypeScript, Tailwind CSS, Bootstrap 5 ve Flutter ile modern, responsive web ve mobil ürünlere dönüştürmeye odaklı. Worksoft Yazılım stajında gerçek bir kurumsal uygulamanın arayüz tasarımını ve React geliştirmesini üstlendi. Arayüz geliştirmenin yanı sıra REST API entegrasyonu, WebRTC, Firebase/Firestore, Node.js/SQLite ve Microsoft SQL Server ile uçtan uca projeler geliştirdi.
+      </p>
+    </section>
+
+    <section>
+      <h2>İş Deneyimi</h2>
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Front-End Developer Intern</span> — <span class="entry-org">WORKSOFT Yazılım San. Tic. Ltd. Şti.</span> (Karaman, Ofiste)
+          </div>
+          <div class="entry-date">Tem 2026 – Ağu 2026</div>
+        </div>
+        <ul>
+          <li>Mevcut <strong>Personellerim</strong> kurumsal uygulamasını analiz ederek Figma üzerinde kullanıcı deneyimini iyileştiren modern UI/UX yeniden tasarımı hazırladı.</li>
+          <li>Onaylanan tasarımları <strong>React, JavaScript ve Bootstrap 5</strong> kullanarak modüler ve responsive arayüz bileşenlerine dönüştürdü.</li>
+          <li>Şirketin diğer dijital ürünlerini inceleyerek kullanılabilirlik ve arayüz iyileştirme önerileri sundu.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Öne Çıkan Projeler</h2>
+      <div class="projects-grid">
+        <div class="proj-item">
+          <div class="proj-title">KodAtlas — Yazılım Eğitim Platformu</div>
+          <div class="proj-tech">React 19 · TypeScript · Tailwind · Express/SQLite · Flutter</div>
+          <div class="proj-desc">69 kavram, 10 canlı görsel simülasyon, canlı JS çalıştırıcı, SVG kavram grafiği ve REST API backend’i içeren web + mobil eğitim platformu.</div>
+        </div>
+        <div class="proj-item">
+          <div class="proj-title">LingoMeet — Canlı Çevirili Toplantı</div>
+          <div class="proj-tech">Flutter · WebRTC · Cloud Firestore · STT/TTS</div>
+          <div class="proj-desc">9 dilde canlı altyazı, seslendirme, çevirili sohbet ve ekran paylaşımı sunan çok katılımcılı görüntülü toplantı uygulaması.</div>
+        </div>
+        <div class="proj-item">
+          <div class="proj-title">Ferhat Spor (Bilişim Sergisi Projesi)</div>
+          <div class="proj-tech">Bootstrap 5 · JavaScript · HTML5 · CSS3</div>
+          <div class="proj-desc">Üniversite Bilişim Sergisi’nde sunulan; maç arşivi, mağaza ve özel JS grafik bileşenlerine sahip çok sayfalı futbol analiz platformu.</div>
+        </div>
+        <div class="proj-item">
+          <div class="proj-title">Yarım Kalan Yarınlar 3D (Canlı)</div>
+          <div class="proj-tech">Three.js · WebGL · Tailwind CSS · Vercel</div>
+          <div class="proj-desc">5 sembolik 3D partikül formu, glassmorphism UI ve anma duvarı içeren interaktif web deneyimi (yarim-kalan-yarinlar-3d.vercel.app).</div>
+        </div>
+        <div class="proj-item">
+          <div class="proj-title">Akademisyen Portföyü (Canlı)</div>
+          <div class="proj-tech">Bootstrap 5 · Responsive UI · Vercel</div>
+          <div class="proj-desc">Akademik yayınlar, deri atölyesi vitrini ve köşe yazılarını içeren 6 sayfalık responsive portföy (portfolyo-sitesi-ten.vercel.app).</div>
+        </div>
+        <div class="proj-item">
+          <div class="proj-title">LexiExam &amp; Mama Bağışı Platformu</div>
+          <div class="proj-tech">Flutter · REST API · React 19 · React Router</div>
+          <div class="proj-desc">Free Dictionary/Datamuse API’li 3D kartlı kelime uygulaması (LexiExam) ve harita/admin panelli yemek &amp; mama bağışı topluluk platformu.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Teknik Yetkinlikler</h2>
+      <table class="skills-table">
+        <tr>
+          <td>Front-End &amp; 3D Web:</td>
+          <td>React 19, TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Bootstrap 5, Three.js, Vite</td>
+        </tr>
+        <tr>
+          <td>Mobil &amp; UI/UX:</td>
+          <td>Flutter, Dart, Figma, UI/UX Tasarım, Responsive Design, WebRTC</td>
+        </tr>
+        <tr>
+          <td>Backend, API &amp; Veri:</td>
+          <td>REST API Entegrasyonu, Node.js / Express, Microsoft SQL Server, Firebase / Cloud Firestore, SQLite</td>
+        </tr>
+        <tr>
+          <td>Araçlar &amp; Yayınlama:</td>
+          <td>Git, GitHub, VS Code, Vercel</td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Eğitim &amp; Topluluk Faaliyetleri</h2>
+      <div class="entry">
+        <div class="entry-header">
+          <div>
+            <span class="entry-title">Samsun Üniversitesi</span> — Ön Yüz Yazılım Geliştirme (Ön Lisans, Son Sınıf)
+          </div>
+          <div class="entry-date">2025 – 2027 (Beklenen)</div>
+        </div>
+        <ul>
+          <li><strong>Bilişim Teknolojileri Topluluğu — Kurucu Ekip &amp; Yönetim Kurulu Üyesi:</strong> Teknik gezi organizasyonları ve ÜNİDES proje yazım süreçlerinde aktif görev aldı.</li>
+          <li><strong>ÜNİDESTEK (TÜBİTAK 2209-A Proje Başvurusu):</strong> Üniversite öğrencilerine destek amaçlı mobil uygulama projesinde analiz, UI/UX tasarım ve prototip süreçlerini yürüttü.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="two-col" style="margin-bottom: 0;">
+      <div>
+        <h2>Sertifikalar (BTK Akademi)</h2>
+        <ul>
+          <li>Git ve GitHub &nbsp;•&nbsp; Pardus Arayüz Kullanımı</li>
+          <li>İletişim ve Network Yönetimi &nbsp;•&nbsp; Etkili İletişim Stratejileri</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Yabancı Dil</h2>
+        <ul>
+          <li><strong>Türkçe:</strong> Ana Dil</li>
+          <li><strong>İngilizce:</strong> A2 (Temel)</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
