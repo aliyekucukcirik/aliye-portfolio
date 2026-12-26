@@ -113,3 +113,18 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Smooth in-card drawer reveal for interactive project cards */
+.card-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+}
+.card-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.card-drawer-inner {
+  overflow: hidden;
+}

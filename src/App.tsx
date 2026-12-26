@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Award,
   Check,
+  ChevronDown,
   Copy,
   ExternalLink,
   FileText,
@@ -31,6 +32,7 @@ const DISCIPLINE_ACCENTS = ['#8B5CF6', '#EC4899', '#2DD4BF', '#38BDF8']
 export default function App() {
   const [lang, setLang] = useState<Lang>('tr')
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('all')
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>('kodatlas')
   const [activeJourneyIdx, setActiveJourneyIdx] = useState<number>(0)
   const [activeSection, setActiveSection] = useState<string>('top')
   const [scrollPct, setScrollPct] = useState<number>(0)
@@ -117,60 +119,52 @@ export default function App() {
         />
       </div>
 
-      {/* SLEEK FULL-WIDTH GLASS NAVBAR WITH <ak/> SLASH LOGO */}
+      {/* FLOATING 3-ISLAND GLASS NAVBAR */}
       <header
-        className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'border-b border-white/10 bg-[#09090D]/85 py-3.5 backdrop-blur-xl'
-            : 'bg-transparent py-5'
+        className={`fixed top-4 right-0 left-0 z-50 px-4 transition-all duration-300 sm:px-8 ${
+          scrolled ? 'top-3' : 'top-5'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-10">
-          {/* Geometric <ak/> Developer Logo */}
-          <a href="#top" className="group flex items-center gap-2.5">
-            <span className="flex h-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-3 font-mono text-sm font-bold tracking-tight text-white transition group-hover:border-[#8B5CF6] group-hover:bg-[#8B5CF6]/15">
-              <span className="text-[#8B5CF6]">&lt;</span>
-              ak
-              <span className="text-[#EC4899]">/&gt;</span>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          {/* Island 1: Brand Pill */}
+          <a
+            href="#top"
+            className="group flex items-center gap-2.5 rounded-full border border-white/12 bg-[#111118]/85 py-2 pr-4 pl-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl transition hover:border-[#8B5CF6]/70"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] font-mono text-xs font-extrabold text-white shadow-inner transition group-hover:rotate-6">
+              AK
             </span>
-            <span className="hidden text-xs font-medium tracking-wide text-[#A1A1AA] sm:inline">
-              Aliye Küçükcırık
+            <span className="font-display text-sm font-bold tracking-tight text-white">
+              Aliye<span className="text-[#2DD4BF]">.</span>
             </span>
           </a>
 
-          {/* Center Indexed Navigation */}
-          <nav className="hidden items-center gap-6 lg:flex">
+          {/* Island 2: Center Floating Glass Navigation Capsule */}
+          <nav className="hidden items-center gap-1 rounded-full border border-white/12 bg-[#111118]/85 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:flex">
             {navLinks.map((item) => {
               const active = activeSection === item.id
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={`group flex items-center gap-1.5 font-mono text-xs tracking-wider uppercase transition ${
-                    active ? 'text-white' : 'text-[#8E8E98] hover:text-white'
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition duration-200 ${
+                    active
+                      ? 'bg-gradient-to-r from-[#8B5CF6]/90 to-[#EC4899]/90 text-white shadow-[0_0_20px_rgba(139,92,246,0.35)]'
+                      : 'text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  <span
-                    className={`text-[10px] transition ${
-                      active ? 'text-[#EC4899]' : 'text-[#52525B] group-hover:text-[#8B5CF6]'
-                    }`}
-                  >
-                    {item.num}
-                  </span>
-                  <span className={active ? 'underline decoration-[#8B5CF6] decoration-2 underline-offset-8' : ''}>
-                    {item.label}
-                  </span>
+                  {item.label}
                 </a>
               )
             })}
           </nav>
 
-          {/* Right Action Pills */}
-          <div className="hidden items-center gap-2.5 lg:flex">
+          {/* Island 3: Right Actions Pill */}
+          <div className="hidden items-center gap-2 rounded-full border border-white/12 bg-[#111118]/85 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-xl lg:flex">
             <button
               type="button"
               onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs font-medium text-[#E4E4E7] transition hover:border-[#2DD4BF] hover:text-[#2DD4BF]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-[#E4E4E7] transition hover:bg-white/[0.07] hover:text-[#2DD4BF]"
             >
               <Globe className="h-3.5 w-3.5 text-[#2DD4BF]" />
               {lang === 'tr' ? 'EN' : 'TR'}
@@ -179,25 +173,26 @@ export default function App() {
               href="/cv/Aliye_Kucukcirik_CV.html"
               target="_blank"
               rel="noreferrer"
-              className="rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-1.5 font-mono text-xs font-semibold text-white transition hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#09090D] transition hover:bg-[#2DD4BF]"
             >
-              CV.pdf
+              <FileText className="h-3.5 w-3.5" />
+              CV
             </a>
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 rounded-full border border-white/12 bg-[#111118]/90 p-1.5 backdrop-blur-xl lg:hidden">
             <button
               type="button"
               onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-              className="rounded-full border border-white/15 px-3 py-1.5 font-mono text-xs text-white"
+              className="rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-white"
             >
               {lang === 'tr' ? 'EN' : 'TR'}
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white"
               aria-label="Menu"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -207,24 +202,23 @@ export default function App() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="mx-5 mt-3 rounded-2xl border border-white/15 bg-[#121218]/95 p-5 backdrop-blur-xl lg:hidden">
-            <div className="flex flex-col gap-2">
+          <div className="mx-auto mt-3 max-w-7xl rounded-3xl border border-white/15 bg-[#121218]/95 p-5 shadow-2xl backdrop-blur-xl lg:hidden">
+            <div className="flex flex-col gap-1.5">
               {navLinks.map((item) => (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-mono text-sm text-white hover:bg-white/[0.06]"
+                  className="rounded-2xl px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/[0.06]"
                 >
-                  <span className="text-xs text-[#EC4899]">{item.num}</span>
-                  <span>{item.label}</span>
+                  {item.label}
                 </a>
               ))}
               <a
                 href="/cv/Aliye_Kucukcirik_CV.html"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-2.5 text-center font-mono text-xs font-semibold text-white"
+                className="mt-2 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-2.5 text-center text-xs font-bold text-white"
               >
                 {t.hero.btnCv}
               </a>
@@ -575,90 +569,154 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bold Editorial Showcase Grid */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        {/* Interactive Expandable 2-Column Showcase Grid */}
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
           {filteredProjects.map((project, idx) => {
             const accent = DISCIPLINE_ACCENTS[idx % DISCIPLINE_ACCENTS.length]
+            const isExpanded = expandedProjectId === project.id
             return (
               <article
                 key={project.id}
-                className="reveal group relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-white/10 bg-[#121218] p-7 transition duration-300 hover:-translate-y-1 hover:border-white/25 sm:p-8"
+                onClick={() => setExpandedProjectId(isExpanded ? null : project.id)}
+                className="reveal group relative cursor-pointer overflow-hidden rounded-[28px] border bg-[#121218] p-7 transition-all duration-300 hover:-translate-y-1 sm:p-8"
+                style={{
+                  borderColor: isExpanded ? accent : 'rgba(255,255,255,0.1)',
+                  boxShadow: isExpanded ? `0 20px 55px -18px ${accent}45` : 'none',
+                }}
               >
-                {/* Top corner glow */}
+                {/* Top animated accent ribbon */}
                 <div
-                  className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full opacity-0 blur-3xl transition duration-500 group-hover:opacity-25"
-                  style={{ backgroundColor: accent }}
+                  className="absolute top-0 right-0 left-0 h-[3px] transition-opacity duration-300"
+                  style={{
+                    background: `linear-gradient(90deg, ${accent}, transparent)`,
+                    opacity: isExpanded ? 1 : 0.4,
+                  }}
                 />
 
-                <div>
+                {/* Corner radial spotlight glow */}
+                <div
+                  className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full blur-3xl transition duration-500"
+                  style={{
+                    backgroundColor: accent,
+                    opacity: isExpanded ? 0.22 : 0.06,
+                  }}
+                />
+
+                {/* Card Header (Always Visible) */}
+                <div className="relative z-10">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs font-bold" style={{ color: accent }}>
                         {project.num}
                       </span>
-                      <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#E4E4E7]">
+                      <span
+                        className="rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-wider transition"
+                        style={{
+                          borderColor: isExpanded ? accent : 'rgba(255,255,255,0.14)',
+                          color: isExpanded ? accent : '#E4E4E7',
+                          backgroundColor: isExpanded ? `${accent}18` : 'rgba(255,255,255,0.03)',
+                        }}
+                      >
                         {project.badge[lang]}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#09090D] transition hover:brightness-110"
-                          style={{ backgroundColor: accent }}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          {t.projects.liveBtn}
-                        </a>
-                      )}
-                      {project.githubUrl ? (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-white/40 hover:bg-white/10"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          GitHub
-                        </a>
-                      ) : (
-                        <span className="rounded-full border border-white/10 px-3 py-1 font-mono text-[10px] text-[#71717A]">
-                          {t.projects.privateBadge}
-                        </span>
-                      )}
-                    </div>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-semibold text-white transition group-hover:border-white/35"
+                    >
+                      <span>{isExpanded ? (lang === 'tr' ? 'Kapat' : 'Close') : (lang === 'tr' ? 'İncele' : 'Explore')}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+                      />
+                    </span>
                   </div>
 
-                  <h3 className="font-display mt-5 text-2xl font-extrabold tracking-tight text-white transition group-hover:translate-x-1 sm:text-3xl">
+                  <h3 className="font-display mt-5 text-2xl font-extrabold tracking-tight text-white transition-transform duration-300 group-hover:translate-x-1 sm:text-3xl">
                     {project.title[lang]}
                   </h3>
                   <p className="mt-1 font-mono text-xs" style={{ color: accent }}>
                     {project.subtitle[lang]}
                   </p>
 
-                  <p className="mt-4 text-sm leading-relaxed text-[#C4C4CC]">
-                    {project.description[lang]}
-                  </p>
-
-                  <ul className="mt-4 space-y-1.5 border-l-2 pl-4 text-xs text-[#A1A1AA]" style={{ borderColor: accent }}>
-                    {project.highlights[lang].map((point) => (
-                      <li key={point}>{point}</li>
+                  {/* Compact Tech Preview Pills */}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {project.tech.slice(0, isExpanded ? project.tech.length : 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-white/10 bg-black/35 px-3 py-1 font-mono text-[11px] text-[#D4D4D8]"
+                      >
+                        {tech}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-1.5 border-t border-white/8 pt-4">
-                  {project.tech.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-white/10 bg-black/35 px-3 py-1 font-mono text-[11px] text-[#D4D4D8]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                {/* Smooth Expanding Drawer Inside Card */}
+                <div className={`card-drawer relative z-10 ${isExpanded ? 'is-open' : ''}`}>
+                  <div className="card-drawer-inner">
+                    <div className="mt-6 border-t border-white/10 pt-5">
+                      <p className="text-sm leading-relaxed text-[#D4D4D8]">
+                        {project.description[lang]}
+                      </p>
+
+                      <div
+                        className="mt-4 rounded-2xl bg-white/[0.03] p-4"
+                        style={{ borderLeft: `3px solid ${accent}` }}
+                      >
+                        <div
+                          className="font-mono text-[10px] font-bold tracking-[0.14em]"
+                          style={{ color: accent }}
+                        >
+                          {t.projects.highlightsLabel}
+                        </div>
+                        <ul className="mt-2.5 space-y-1.5 text-xs text-[#B4B4BE]">
+                          {project.highlights[lang].map((point) => (
+                            <li key={point} className="flex items-start gap-2">
+                              <span
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: accent }}
+                              />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div
+                        className="mt-5 flex flex-wrap items-center gap-2.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-[#09090D] transition hover:brightness-110"
+                            style={{ backgroundColor: accent }}
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            {t.projects.liveBtn}
+                          </a>
+                        )}
+                        {project.githubUrl ? (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-white transition hover:border-white hover:bg-white/10"
+                          >
+                            <Github className="h-3.5 w-3.5" />
+                            {t.projects.codeBtn}
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ) : (
+                          <span className="rounded-full border border-white/10 px-3.5 py-1.5 font-mono text-[11px] text-[#71717A]">
+                            {t.projects.privateBadge}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </article>
             )
